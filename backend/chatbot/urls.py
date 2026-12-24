@@ -1,0 +1,100 @@
+from django.urls import path
+
+from chatbot import views
+
+urlpatterns = [
+    path("session/", views.CreateSessionView.as_view(), name="create-session"),
+    path(
+        "conversations/",
+        views.ConversationListCreateView.as_view(),
+        name="conversation-list",
+    ),
+    path(
+        "conversations/<uuid:conversation_id>/",
+        views.ConversationDetailView.as_view(),
+        name="conversation-detail",
+    ),
+    path(
+        "conversations/<uuid:conversation_id>/messages/",
+        views.MessageListCreateView.as_view(),
+        name="message-list",
+    ),
+    path(
+        "conversations/<uuid:conversation_id>/messages/stream/",
+        views.MessageStreamView.as_view(),
+        name="message-stream",
+    ),
+    path(
+        "conversations/<uuid:conversation_id>/messages/<int:message_id>/",
+        views.MessageDetailView.as_view(),
+        name="message-detail",
+    ),
+    path(
+        "conversations/<uuid:conversation_id>/messages/<int:message_id>/feedback/",
+        views.MessageFeedbackView.as_view(),
+        name="message-feedback",
+    ),
+    path(
+        "conversations/<uuid:conversation_id>/export/",
+        views.ConversationExportView.as_view(),
+        name="conversation-export",
+    ),
+    path(
+        "conversations/<uuid:conversation_id>/clear/",
+        views.ClearConversationView.as_view(),
+        name="clear-conversation",
+    ),
+    path(
+        "conversations/<uuid:conversation_id>/messages/<int:message_id>/regenerate/",
+        views.RegenerateMessageView.as_view(),
+        name="regenerate-message",
+    ),
+    path("documents/", views.DocumentListCreateView.as_view(), name="document-list"),
+    path(
+        "documents/<uuid:document_id>/content/",
+        views.DocumentContentView.as_view(),
+        name="document-content",
+    ),
+    path(
+        "documents/<uuid:document_id>/understand/",
+        views.ImageUnderstandingView.as_view(),
+        name="image-understanding",
+    ),
+    path(
+        "documents/<uuid:document_id>/",
+        views.DocumentDetailView.as_view(),
+        name="document-detail",
+    ),
+    path(
+        "documents/<uuid:document_id>/analysis/",
+        views.DatasetAnalysisView.as_view(),
+        name="dataset-analysis",
+    ),
+    path(
+        "documents/<uuid:document_id>/preview/",
+        views.DocumentPreviewView.as_view(),
+        name="document-preview",
+    ),
+    path(
+        "documents/<uuid:document_id>/summarize/",
+        views.DocumentSummarizeView.as_view(),
+        name="document-summarize",
+    ),
+    path(
+        "voice/transcribe/",
+        views.VoiceTranscriptionView.as_view(),
+        name="voice-transcribe",
+    ),
+    path("voice/speech/", views.TextToSpeechView.as_view(), name="text-to-speech"),
+    path(
+        "documents/<uuid:document_id>/analyze-video/",
+        views.VideoAnalyzeView.as_view(),
+        name="video-analyze",
+    ),
+    path(
+        "languages/translate/",
+        views.LanguageTranslateView.as_view(),
+        name="language-translate",
+    ),
+    path("nlp/analyze/", views.NLPAnalysisView.as_view(), name="nlp-analysis"),
+]

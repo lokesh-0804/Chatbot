@@ -1,0 +1,224 @@
+[
+  {
+    "id": "greeting-hello",
+    "category": "general_conversation",
+    "question": "Hello, Hi, Hey",
+    "keywords": ["hello", "hi", "hey", "hii", "helo"],
+    "answer": "Hello! How can I help you today? Feel free to ask me anything about AI, programming, math, general knowledge, or upload a file."
+  },
+  {
+    "id": "greeting-how-are-you",
+    "category": "general_conversation",
+    "question": "How are you?",
+    "keywords": ["how are you", "how r u", "how do you do"],
+    "answer": "I'm doing great and ready to help! What would you like to explore or work on today?"
+  },
+  {
+    "id": "greeting-name",
+    "category": "general_conversation",
+    "question": "What is your name?",
+    "keywords": ["your name", "who are you", "what are you called"],
+    "answer": "I am **Atlas AI**, your multimodal AI assistant."
+  },
+  {
+    "id": "greeting-creator",
+    "category": "general_conversation",
+    "question": "Who created you?",
+    "keywords": ["who created", "who made", "who built"],
+    "answer": "I was built as part of this full-stack AI chatbot project using Python Django, React, and modern AI/NLP tools."
+  },
+  {
+    "id": "greeting-capabilities",
+    "category": "general_conversation",
+    "question": "What can you do? Can you help me?",
+    "keywords": ["what can you do", "can you help", "help me", "capabilities", "features"],
+    "answer": "I can help you with:\n- Answering general knowledge, AI/ML, programming, and math questions\n- Reading and summarizing PDFs, Word docs, CSV/Excel files (with OCR)\n- Analyzing images and videos\n- Voice input/output and multilingual conversations (English, Tamil, Hindi, and more)"
+  },
+  {
+    "id": "greeting-thanks",
+    "category": "general_conversation",
+    "question": "Thank you",
+    "keywords": ["thank", "thanks", "thank you", "thx", "appreciate"],
+    "answer": "You're very welcome! Let me know if you have any other questions."
+  },
+  {
+    "id": "greeting-time-of-day",
+    "category": "general_conversation",
+    "question": "Good morning / Good evening",
+    "keywords": ["good morning", "good afternoon", "good evening", "good night"],
+    "answer": "Wishing you a wonderful day! How can I assist you?"
+  },
+  {
+    "id": "greeting-bye",
+    "category": "general_conversation",
+    "question": "Goodbye",
+    "keywords": ["bye", "goodbye", "see you", "take care"],
+    "answer": "Goodbye! Have a great day, and come back anytime you need help."
+  },
+  {
+    "id": "greeting-are-you-ai",
+    "category": "general_conversation",
+    "question": "Are you an AI?",
+    "keywords": ["are you an ai", "are you human", "are you a robot", "are you bot"],
+    "answer": "Yes, I am an AI assistant designed to understand your questions, analyze files, and provide helpful answers."
+  },
+  {
+    "id": "gk-capitals",
+    "category": "general_knowledge",
+    "question": "Countries and their capitals",
+    "keywords": ["capital of india", "capital of usa", "capital of france", "capital of japan", "capital of uk", "countries and capitals"],
+    "answer": "Here are some major countries and their capitals:\n- **India:** New Delhi\n- **United States:** Washington, D.C.\n- **United Kingdom:** London\n- **France:** Paris\n- **Japan:** Tokyo\n- **Germany:** Berlin\n- **Australia:** Canberra\n- **Canada:** Ottawa"
+  },
+  {
+    "id": "gk-continents-oceans",
+    "category": "general_knowledge",
+    "question": "What are the continents and oceans?",
+    "keywords": ["continents", "oceans", "how many continents", "how many oceans"],
+    "answer": "**7 Continents:** Asia, Africa, North America, South America, Antarctica, Europe, and Australia.\n\n**5 Oceans:** Pacific Ocean (largest), Atlantic Ocean, Indian Ocean, Southern Ocean, and Arctic Ocean."
+  },
+  {
+    "id": "gk-space-planets",
+    "category": "general_knowledge",
+    "question": "What are the planets in our solar system?",
+    "keywords": ["planets", "solar system", "space", "mars", "jupiter", "earth", "sun"],
+    "answer": "There are **8 planets** in our solar system, in order from the Sun:\n1. Mercury\n2. Venus\n3. Earth\n4. Mars\n5. Jupiter (largest)\n6. Saturn\n7. Uranus\n8. Neptune",
+    "example": "A common mnemonic to remember the order is: *My Very Educated Mother Just Served Us Noodles*."
+  },
+  {
+    "id": "gk-science-photosynthesis",
+    "category": "general_knowledge",
+    "question": "What is photosynthesis / environment and nature?",
+    "keywords": ["photosynthesis", "environment", "nature", "climate", "oxygen", "plants"],
+    "answer": "**Photosynthesis** is the process by which green plants use sunlight, water, and carbon dioxide to produce food (glucose) and release oxygen—supporting life and balancing Earth's atmosphere."
+  },
+  {
+    "id": "gk-inventions",
+    "category": "general_knowledge",
+    "question": "Famous inventions and discoveries",
+    "keywords": ["invention", "invented", "discovery", "discovered", "light bulb", "telephone", "gravity", "internet"],
+    "answer": "Key inventions and discoveries:\n- **Gravity:** Sir Isaac Newton\n- **Telephone:** Alexander Graham Bell\n- **Electric Light Bulb:** Thomas Edison\n- **World Wide Web:** Tim Berners-Lee\n- **Penicillin:** Alexander Fleming\n- **Airplane:** Wright Brothers"
+  },
+  {
+    "id": "ai-what-is-ai",
+    "category": "ai_ml",
+    "question": "What is Artificial Intelligence?",
+    "keywords": ["artificial intelligence", "what is ai", "define ai"],
+    "answer": "**Artificial Intelligence (AI)** is a branch of computer science focused on building systems capable of performing tasks that typically require human intelligence—such as understanding language, recognizing images, reasoning, and making decisions.",
+    "example": "Examples of AI include voice assistants, recommendation systems on streaming apps, and self-driving car vision."
+  },
+  {
+    "id": "ai-what-is-ml",
+    "category": "ai_ml",
+    "question": "What is Machine Learning?",
+    "keywords": ["machine learning", "what is ml", "define ml"],
+    "answer": "**Machine Learning (ML)** is a subset of AI where computers learn patterns from data instead of being explicitly programmed with fixed rules.",
+    "example": "An email spam filter learns from thousands of labeled spam and non-spam emails to classify new incoming messages."
+  },
+  {
+    "id": "ai-deep-learning",
+    "category": "ai_ml",
+    "question": "What is Deep Learning?",
+    "keywords": ["deep learning", "neural network", "neural networks"],
+    "answer": "**Deep Learning** is a subset of Machine Learning that uses multi-layered **neural networks** (inspired by the human brain) to learn complex patterns from large amounts of text, images, or audio.",
+    "example": "Deep learning powers facial recognition, speech-to-text, and large language models."
+  },
+  {
+    "id": "ai-nlp",
+    "category": "ai_ml",
+    "question": "What is NLP (Natural Language Processing)?",
+    "keywords": ["nlp", "natural language processing"],
+    "answer": "**Natural Language Processing (NLP)** is the field of AI that enables computers to understand, interpret, translate, and generate human language.",
+    "example": "Sentiment analysis, chatbots, grammar checkers, and language translation all use NLP."
+  },
+  {
+    "id": "ai-computer-vision",
+    "category": "ai_ml",
+    "question": "What is Computer Vision?",
+    "keywords": ["computer vision", "image recognition", "object detection"],
+    "answer": "**Computer Vision** is an AI field that enables computers to extract meaningful information from images and videos—such as detecting objects, reading text (OCR), and recognizing scenes."
+  },
+  {
+    "id": "ai-generative-ai",
+    "category": "ai_ml",
+    "question": "What is Generative AI?",
+    "keywords": ["generative ai", "genai", "llm", "large language model"],
+    "answer": "**Generative AI** refers to AI models that can create new content—such as text, code, images, audio, or video—based on patterns learned from training data."
+  },
+  {
+    "id": "ai-learning-types",
+    "category": "ai_ml",
+    "question": "What are supervised, unsupervised, and reinforcement learning?",
+    "keywords": ["supervised", "unsupervised", "reinforcement learning"],
+    "answer": "- **Supervised Learning:** Trains on labeled data (input + known answer), e.g., predicting house prices.\n- **Unsupervised Learning:** Finds hidden patterns in unlabeled data, e.g., customer segmentation.\n- **Reinforcement Learning:** Learns by trial and error using rewards and penalties, e.g., game-playing agents."
+  },
+  {
+    "id": "ai-training-dataset-overfitting",
+    "category": "ai_ml",
+    "question": "What are dataset, model training and testing, accuracy, classification, regression, and overfitting?",
+    "keywords": ["dataset", "overfitting", "accuracy", "classification", "regression", "training", "testing", "ai model"],
+    "answer": "- **Dataset:** A structured collection of data used to train and evaluate an AI model.\n- **Training & Testing:** Training teaches the model patterns; testing evaluates it on unseen data.\n- **Classification vs. Regression:** Classification predicts categories (e.g., spam/not spam); regression predicts continuous numbers (e.g., price).\n- **Accuracy:** The percentage of correct predictions.\n- **Overfitting:** When a model memorizes training data too closely and performs poorly on new, unseen data."
+  },
+  {
+    "id": "prog-python",
+    "category": "programming",
+    "question": "What is Python?",
+    "keywords": ["python", "what is python"],
+    "answer": "**Python** is a popular, beginner-friendly, high-level programming language known for its readable syntax and huge ecosystem for web development (Django), data science, and AI.\n\n```python\ndef greet(name):\n    return f\"Hello, {name}!\"\n\nprint(greet(\"World\"))\n```"
+  },
+  {
+    "id": "prog-html-css",
+    "category": "programming",
+    "question": "What is HTML and CSS?",
+    "keywords": ["html", "css", "webpage", "styling"],
+    "answer": "- **HTML (HyperText Markup Language)** defines the structure and content of a webpage (headings, paragraphs, buttons).\n- **CSS (Cascading Style Sheets)** controls the visual presentation (colors, layout, fonts, responsiveness).\n\n```html\n<h1 style=\"color: #10b981;\">Hello Atlas AI</h1>\n```"
+  },
+  {
+    "id": "prog-javascript-react",
+    "category": "programming",
+    "question": "What is JavaScript and React?",
+    "keywords": ["javascript", "react", "jsx", "component"],
+    "answer": "- **JavaScript** is the programming language of the web that adds interactivity to web pages.\n- **React** is a popular JavaScript library for building fast, reusable UI components.\n\n```jsx\nfunction Welcome({ name }) {\n  return <h2>Hello, {name}</h2>;\n}\n```"
+  },
+  {
+    "id": "prog-django-api",
+    "category": "programming",
+    "question": "What is Django and an API?",
+    "keywords": ["django", "api", "rest api", "backend", "frontend"],
+    "answer": "- **Frontend vs. Backend:** The frontend is what users see in the browser (React); the backend handles logic, auth, and databases on the server (Django).\n- **Django:** A Python web framework for building secure, scalable backends.\n- **API (Application Programming Interface):** A contract of endpoints (like `/api/v2/conversations/`) that lets the frontend communicate with the backend."
+  },
+  {
+    "id": "prog-database-sql-json",
+    "category": "programming",
+    "question": "What is a database, SQL, and JSON?",
+    "keywords": ["database", "sql", "json", "sqlite", "postgres"],
+    "answer": "- **Database:** An organized system for storing and retrieving data (e.g., PostgreSQL, SQLite).\n- **SQL (Structured Query Language):** The standard language for querying relational databases (`SELECT * FROM users;`).\n- **JSON (JavaScript Object Notation):** A lightweight key-value text format for exchanging data (`{\"name\": \"Atlas\"}`)."
+  },
+  {
+    "id": "prog-git-github-debug",
+    "category": "programming",
+    "question": "What is Git, GitHub, debugging, algorithm, function, variable, loop, and cloud computing?",
+    "keywords": ["git", "github", "debugging", "algorithm", "function", "variable", "loop", "cloud computing"],
+    "answer": "- **Git & GitHub:** Git tracks code changes locally; GitHub hosts repositories for collaboration.\n- **Variable:** A named container storing a value (`x = 5`).\n- **Function:** A reusable block of code that performs a task.\n- **Loop:** Repeats code (`for` / `while`).\n- **Algorithm:** A step-by-step procedure to solve a problem.\n- **Debugging:** Finding and fixing errors in code.\n- **Cloud Computing:** Delivering servers, storage, and AI over the internet (e.g., AWS)."
+  },
+  {
+    "id": "edu-study-tips",
+    "category": "education",
+    "question": "Study tips, exam preparation, and time management",
+    "keywords": ["study tips", "exam", "time management", "learn programming", "interview", "resume", "career", "project ideas"],
+    "answer": "Here are proven strategies for learning and career growth:\n- **Active Recall & Spaced Repetition:** Test yourself instead of only re-reading notes.\n- **Time Management (Pomodoro):** Study in focused 25-minute blocks with 5-minute breaks.\n- **Learning Programming:** Build small real projects (to-do app, API, chatbot) and read error messages carefully.\n- **Interview & Resume Prep:** Highlight measurable impact, practice data structures & algorithms, and keep your resume concise (1 page)."
+  },
+  {
+    "id": "tech-computer-basics",
+    "category": "technology",
+    "question": "Computer basics: OS, RAM, ROM, CPU, GPU, Server, IP, Browser, Cybersecurity",
+    "keywords": ["operating system", "ram", "rom", "cpu", "gpu", "server", "cybersecurity", "firewall", "ip address", "web browser", "cloud storage", "application"],
+    "answer": "- **Operating System (OS):** Software that manages hardware and apps (Windows, Linux, macOS).\n- **CPU vs. GPU:** CPU handles general tasks; GPU excels at parallel math (graphics & AI).\n- **RAM vs. ROM:** RAM is fast temporary working memory; ROM stores permanent startup instructions.\n- **Server & IP Address:** A server provides services over a network; an IP address uniquely identifies a device.\n- **Cybersecurity & Firewall:** Protecting systems from attacks; a firewall filters incoming/outgoing network traffic.\n- **Web Browser & Cloud Storage:** A browser accesses websites; cloud storage saves files online."
+  },
+  {
+    "id": "prod-daily-assistance",
+    "category": "productivity",
+    "question": "Productivity: emails, notes, study plans, to-do lists, presentations",
+    "keywords": ["write an email", "email", "to-do", "todo", "study plan", "presentation", "notes", "rewrite"],
+    "answer": "I can help you draft emails, organize to-do lists, create study plans, outline presentations, or summarize notes! Just share the topic or paste your draft text and tell me what format you'd like."
+  }
+]
