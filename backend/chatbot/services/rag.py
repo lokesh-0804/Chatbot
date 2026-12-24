@@ -1,7 +1,7 @@
+import json
+import math
 import uuid
-from functools import lru_cache
-
-import chromadb
+from pathlib import Path
 
 from chatbot.services.gemini import (
     choose_embedding_provider,
@@ -10,23 +10,31 @@ from chatbot.services.gemini import (
 )
 
 
-@lru_cache(maxsize=4)
-def _client(path):
-    return chromadb.PersistentClient(path=path)
+def _store_file(conversation_id):
+    base = Path(vector_store_path())
+    base.mkdir(parents=True, exist_ok=True)
+    return base / f"conversation_{uuid.UUID(str(conversation_id)).hex}.json"
 
 
-def _collection(conversation_id):
-    client = _client(str(vector_store_path()))
-    return client.get_or_create_collection(
-        name=f"conversation_{uuid.UUID(str(conversation_id)).hex}",
-        metadata={"hnsw:space": "cosine"},
-    )
+def _load_records(conversation_id):
+    path = _store_file(conversation_id)
+    if not path.is_file():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def _save_records(conversation_id, records):
+    path = _store_file(conversation_id)
+    path.write_text(json.dumps(records), encoding="utf-8")
 
 
 def close_vector_store():
-    path = str(vector_store_path())
-    _client(path).close()
-    _client.cache_clear()
+    """No-op for file-backed JSON vector store (kept for API compatibility)."""
+    return None
 
 
 def split_text(text, chunk_size=1200, overlap=180):
@@ -47,20 +55,22 @@ def split_text(text, chunk_size=1200, overlap=180):
     return chunks
 
 
-def _collection_provider(collection):
-    if collection.count() == 0:
-        return None
-    peek = collection.peek(1)
-    metadatas = peek.get("metadatas") or []
-    if metadatas and isinstance(metadatas[0], dict):
-        return metadatas[0].get("provider")
-    return None
-
-
 def _embed_with_provider(texts, provider=None, input_type="passage"):
     if provider:
         return embed_texts(texts, provider=provider, input_type=input_type)
     return embed_texts(texts)
+
+
+def _cosine_distance(a, b):
+    if not a or not b or len(a) != len(b):
+        return 1.0
+    dot = sum(x * y for x, y in zip(a, b))
+    norm_a = math.sqrt(sum(x * x for x in a))
+    norm_b = math.sqrt(sum(y * y for y in b))
+    if norm_a == 0.0 or norm_b == 0.0:
+        return 1.0
+    similarity = max(-1.0, min(1.0, dot / (norm_a * norm_b)))
+    return 1.0 - similarity
 
 
 def index_document(document):
@@ -69,67 +79,65 @@ def index_document(document):
     chunks = split_text(document.extracted_text)
     if not chunks:
         return
-    collection = _collection(document.conversation_id)
     document_id = str(document.id)
-    existing = collection.get(where={"document_id": document_id})
-    if existing["ids"]:
-        collection.delete(ids=existing["ids"])
-    provider = _collection_provider(collection) or choose_embedding_provider(chunks)
+    records = [
+        rec for rec in _load_records(document.conversation_id)
+        if rec.get("document_id") != document_id
+    ]
+    provider = records[0].get("provider") if records else choose_embedding_provider(chunks)
     for batch_start in range(0, len(chunks), 50):
         batch = chunks[batch_start : batch_start + 50]
-        indices = range(batch_start, batch_start + len(batch))
-        metadatas = []
-        for index in indices:
-            meta = {
-                "document_id": document_id,
-                "source": document.original_name,
-                "chunk": index,
-            }
-            if provider:
-                meta["provider"] = provider
-            metadatas.append(meta)
-        collection.add(
-            ids=[f"{document_id}:{index}" for index in indices],
-            documents=batch,
-            embeddings=_embed_with_provider(
-                batch, provider=provider, input_type="passage"
-            ),
-            metadatas=metadatas,
+        embeddings = _embed_with_provider(
+            batch, provider=provider, input_type="passage"
         )
+        for offset, (chunk_text, vector) in enumerate(zip(batch, embeddings)):
+            index = batch_start + offset
+            records.append(
+                {
+                    "id": f"{document_id}:{index}",
+                    "document_id": document_id,
+                    "source": document.original_name,
+                    "chunk": index,
+                    "provider": provider,
+                    "document": chunk_text,
+                    "embedding": vector,
+                }
+            )
+    _save_records(document.conversation_id, records)
 
 
 def delete_document_vectors(document):
     if not document.conversation_id or not document.indexed:
         return
-    collection = _collection(document.conversation_id)
-    matches = collection.get(where={"document_id": str(document.id)})
-    if matches["ids"]:
-        collection.delete(ids=matches["ids"])
+    document_id = str(document.id)
+    records = _load_records(document.conversation_id)
+    filtered = [rec for rec in records if rec.get("document_id") != document_id]
+    if len(filtered) != len(records):
+        _save_records(document.conversation_id, filtered)
 
 
 def retrieve_context(conversation_id, question, count=5):
-    collection = _collection(conversation_id)
-    if collection.count() == 0:
+    records = _load_records(conversation_id)
+    if not records:
         return "", []
-    provider = _collection_provider(collection)
+    provider = records[0].get("provider")
     query_embedding = _embed_with_provider(
         [question], provider=provider, input_type="query"
     )[0]
-    matches = collection.query(
-        query_embeddings=[query_embedding],
-        n_results=min(count, collection.count()),
-        include=["documents", "metadatas", "distances"],
-    )
-    documents = matches.get("documents", [[]])[0]
-    metadatas = matches.get("metadatas", [[]])[0]
-    distances = matches.get("distances", [[]])[0]
+    scored = [
+        (_cosine_distance(query_embedding, rec.get("embedding") or []), rec)
+        for rec in records
+    ]
+    scored.sort(key=lambda item: item[0])
+    top = scored[: min(count, len(scored))]
+
     sources = []
     excerpts = []
-    for text, metadata, distance in zip(documents, metadatas, distances):
-        excerpts.append(f"[{metadata['source']}]\n{text}")
+    for distance, rec in top:
+        excerpts.append(f"[{rec['source']}]\n{rec['document']}")
         source = {
-            "name": metadata["source"],
-            "chunk": metadata["chunk"],
+            "name": rec["source"],
+            "chunk": rec["chunk"],
             "distance": round(float(distance), 4),
         }
         if source not in sources:

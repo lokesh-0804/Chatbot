@@ -1,11 +1,12 @@
+import csv
 import hashlib
 import io
 import zipfile
 from pathlib import Path
 
-import pandas as pd
+import openpyxl
 import pymupdf
-import xlrd.biffh
+import xlrd
 from docx import Document as WordDocument
 from docx.opc.exceptions import PackageNotFoundError
 from PIL import Image, UnidentifiedImageError
@@ -102,20 +103,52 @@ def _validate_upload(name, data):
     return Document.Kind.DOCUMENT, "text/csv" if suffix == ".csv" else "text/plain"
 
 
-def _dataset_text(frame):
-    return frame.head(5000).to_csv(index=False)
+def _read_tabular_rows(suffix, data, max_rows):
+    """Return (columns, rows_list) from CSV, XLSX, or XLS without pandas."""
+    if suffix == ".csv":
+        try:
+            text = data.decode("utf-8-sig")
+            reader = csv.reader(io.StringIO(text))
+            all_rows = []
+            for idx, row in enumerate(reader):
+                all_rows.append(row)
+                if idx >= max_rows:
+                    break
+        except (UnicodeDecodeError, csv.Error) as exc:
+            raise ValidationError("The uploaded dataset could not be read.") from exc
+    elif suffix == ".xlsx":
+        try:
+            wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+            ws = wb.active
+            all_rows = []
+            for idx, row in enumerate(ws.iter_rows(values_only=True)):
+                all_rows.append(list(row))
+                if idx >= max_rows:
+                    break
+            wb.close()
+        except Exception as exc:
+            raise ValidationError("The uploaded dataset could not be read.") from exc
+    else:
+        try:
+            book = xlrd.open_workbook(file_contents=data)
+            sheet = book.sheet_by_index(0)
+            limit = min(sheet.nrows, max_rows + 1)
+            all_rows = [sheet.row_values(r) for r in range(limit)]
+        except (ValueError, OSError, xlrd.biffh.XLRDError) as exc:
+            raise ValidationError("The uploaded dataset could not be read.") from exc
+
+    if not all_rows:
+        raise ValidationError("The uploaded dataset is empty.")
+    columns = [str(col) if col is not None else "" for col in all_rows[0]]
+    return columns, all_rows[1:]
 
 
-def _preview_records(frame):
-    preview = []
-    for row in frame.head(10).fillna("").to_dict(orient="records"):
-        preview.append(
-            {
-                str(key): value.item() if hasattr(value, "item") else value
-                for key, value in row.items()
-            }
-        )
-    return preview
+def _dataset_text_from_rows(columns, rows):
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(columns)
+    writer.writerows(rows[:5000])
+    return buf.getvalue()
 
 
 def _extract_text(name, data):
@@ -158,20 +191,8 @@ def _extract_text(name, data):
             raise ValidationError("Extracted document text exceeds 2 million characters.")
         return text
     if suffix in {".csv", ".xlsx", ".xls"}:
-        try:
-            if suffix == ".csv":
-                frame = pd.read_csv(io.BytesIO(data), nrows=5000)
-            else:
-                frame = pd.read_excel(io.BytesIO(data), nrows=5000)
-        except (
-            pd.errors.ParserError,
-            pd.errors.EmptyDataError,
-            ValueError,
-            OSError,
-            xlrd.biffh.XLRDError,
-        ) as exc:
-            raise ValidationError("The uploaded dataset could not be read.") from exc
-        text = _dataset_text(frame)
+        columns, rows = _read_tabular_rows(suffix, data, 5000)
+        text = _dataset_text_from_rows(columns, rows)
         if len(text) > MAX_EXTRACTED_CHARACTERS:
             raise ValidationError(
                 "Dataset preview text exceeds 2 million characters; analyze it in smaller files."
@@ -236,78 +257,45 @@ def analyze_dataset(document):
         raise ValidationError("Dataset analysis is available for CSV and Excel files.")
     with document.file.open("rb") as source:
         data = source.read(MAX_UPLOAD_BYTES + 1)
-    if suffix == ".csv":
-        rows = 0
-        columns = None
-        column_keys = None
-        preview = []
-        missing_values = {}
-        numeric_counts = {}
-        numeric_sums = {}
-        try:
-            chunks = pd.read_csv(io.BytesIO(data), chunksize=5000, low_memory=False)
-            for frame in chunks:
-                if columns is None:
-                    column_keys = list(frame.columns)
-                    columns = [str(column) for column in column_keys]
-                    if len(columns) > MAX_DATASET_COLUMNS:
-                        raise ValidationError("Datasets may have no more than 200 columns.")
-                    missing_values = dict.fromkeys(columns, 0)
-                    numeric_counts = dict.fromkeys(columns, 0)
-                    numeric_sums = dict.fromkeys(columns, 0.0)
-                rows += len(frame)
-                if rows > MAX_DATASET_ROWS:
-                    raise ValidationError("CSV analysis supports up to 100,000 rows.")
-                missing = frame.isna().sum()
-                for name, column in zip(columns, column_keys):
-                    missing_values[name] += int(missing[column])
-                    numeric = pd.to_numeric(frame[column], errors="coerce")
-                    numeric_counts[name] += int(numeric.count())
-                    numeric_sums[name] += float(numeric.sum())
-                if len(preview) < 10:
-                    preview.extend(_preview_records(frame.head(10 - len(preview))))
-        except (pd.errors.ParserError, pd.errors.EmptyDataError, ValueError) as exc:
-            raise ValidationError("The uploaded CSV could not be analyzed.") from exc
-        columns = columns or []
-        numeric_summary = {
-            column: {
-                "count": numeric_counts[column],
-                "sum": numeric_sums[column],
-                "average": numeric_sums[column] / numeric_counts[column]
-                if numeric_counts[column]
-                else None,
-            }
-            for column in columns
-            if numeric_counts[column]
+    columns, data_rows = _read_tabular_rows(suffix, data, MAX_DATASET_ROWS + 1)
+    if len(data_rows) > MAX_DATASET_ROWS:
+        raise ValidationError("Dataset analysis supports up to 100,000 rows.")
+    if len(columns) > MAX_DATASET_COLUMNS:
+        raise ValidationError("Datasets may have no more than 200 columns.")
+
+    missing_values = dict.fromkeys(columns, 0)
+    numeric_counts = dict.fromkeys(columns, 0)
+    numeric_sums = dict.fromkeys(columns, 0.0)
+    preview = []
+
+    for row_idx, row in enumerate(data_rows):
+        padded = list(row) + [None] * max(0, len(columns) - len(row))
+        record = {}
+        for col_name, cell in zip(columns, padded):
+            if cell is None or (isinstance(cell, str) and not cell.strip()):
+                missing_values[col_name] += 1
+                record[col_name] = ""
+            else:
+                record[col_name] = cell
+                try:
+                    num = float(cell)
+                    numeric_counts[col_name] += 1
+                    numeric_sums[col_name] += num
+                except (TypeError, ValueError):
+                    pass
+        if row_idx < 10:
+            preview.append(record)
+
+    numeric_summary = {
+        column: {
+            "count": numeric_counts[column],
+            "sum": numeric_sums[column],
+            "average": numeric_sums[column] / numeric_counts[column],
         }
-    else:
-        try:
-            frame = pd.read_excel(io.BytesIO(data), nrows=MAX_DATASET_ROWS + 1)
-        except (ValueError, OSError, xlrd.biffh.XLRDError) as exc:
-            raise ValidationError("The uploaded Excel file could not be analyzed.") from exc
-        if frame.shape[0] > MAX_DATASET_ROWS:
-            raise ValidationError("Excel analysis supports up to 100,000 rows.")
-        if frame.shape[1] > MAX_DATASET_COLUMNS:
-            raise ValidationError("Datasets may have no more than 200 columns.")
-        column_keys = list(frame.columns)
-        columns = [str(column) for column in column_keys]
-        missing_values = {
-            name: int(frame[column].isna().sum())
-            for name, column in zip(columns, column_keys)
-        }
-        numeric_summary = {}
-        for name, column in zip(columns, column_keys):
-            numeric = pd.to_numeric(frame[column], errors="coerce")
-            count = int(numeric.count())
-            if count:
-                total = float(numeric.sum())
-                numeric_summary[name] = {
-                    "count": count,
-                    "sum": total,
-                    "average": total / count,
-                }
-        rows = len(frame)
-        preview = _preview_records(frame)
+        for column in columns
+        if numeric_counts[column]
+    }
+    rows = len(data_rows)
     result = {
         "rows": rows,
         "columns": len(columns),

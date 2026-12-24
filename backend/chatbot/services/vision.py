@@ -30,7 +30,12 @@ def extract_ocr_text(image_bytes):
 
 def analyze_video_file(file_path, question="", interval_seconds=5, max_frames=8):
     """Extract video metadata and sample frames with OpenCV, then summarize via AI vision."""
-    import cv2
+    try:
+        import cv2
+    except ImportError as exc:
+        raise ValueError(
+            "Video frame extraction requires OpenCV (available in full local deployments)."
+        ) from exc
 
     capture = cv2.VideoCapture(str(file_path))
     if not capture.isOpened():
